@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { Building2, CheckCircle2, Clock, Shield, Sparkles } from 'lucide-react';
 import { WHY_CHOOSE_ITEMS } from '../data/siteData';
 
@@ -53,12 +52,8 @@ export function WhyChooseUsSection({
             const Icon = FEATURE_ICONS[idx % FEATURE_ICONS.length];
             const spanClass = idx < 3 ? 'lg:col-span-2' : 'lg:col-span-3';
             return (
-              <motion.div
+              <div
                 key={item.number}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
                 className={`${spanClass} bg-slate-50 border border-slate-200 rounded-xl p-6 flex flex-col justify-between`}
               >
                 <div>
@@ -80,7 +75,7 @@ export function WhyChooseUsSection({
                 <p className="text-xs font-medium text-blue-700 pt-3 border-t border-slate-200/80">
                   {item.detail}
                 </p>
-              </motion.div>
+              </div>
             );
           })}
         </div>

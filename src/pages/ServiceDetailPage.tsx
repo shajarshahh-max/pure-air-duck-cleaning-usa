@@ -91,6 +91,8 @@ export function ServiceDetailPage({ serviceId, onBookService }: ServiceDetailPag
                     alt={service.imageAlt}
                     className="w-full h-full object-cover"
                     fallbackTitle={service.name}
+                    priority
+                    sizes="(max-width: 1023px) 100vw, 480px"
                   />
                 </div>
                 <div className="p-6 space-y-4">

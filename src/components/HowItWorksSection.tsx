@@ -1,4 +1,3 @@
-import { motion } from 'motion/react';
 import { CalendarCheck2, CheckCircle2, ClipboardList, Sparkles } from 'lucide-react';
 import { HOW_IT_WORKS_STEPS } from '../data/siteData';
 
@@ -34,12 +33,8 @@ export function HowItWorksSection() {
           {HOW_IT_WORKS_STEPS.map((step, idx) => {
             const Icon = STEP_ICONS[idx % STEP_ICONS.length];
             return (
-              <motion.div
+              <div
                 key={step.number}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.35, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
                 className="relative z-10 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between shadow-2xs"
               >
                 <div>
@@ -57,7 +52,7 @@ export function HowItWorksSection() {
                   </h3>
                   <p className="text-sm text-slate-600 leading-relaxed">{step.description}</p>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>

@@ -15,6 +15,7 @@ function GalleryComparisonCard({ pair }: { pair: GalleryPair }) {
           alt={pair.afterAlt}
           className="absolute inset-0 w-full h-full object-cover"
           fallbackTitle={pair.title}
+          sizes="(max-width: 1023px) 100vw, 560px"
         />
 
         <div
@@ -26,6 +27,7 @@ function GalleryComparisonCard({ pair }: { pair: GalleryPair }) {
             alt={pair.beforeAlt}
             className="w-full h-full object-cover"
             fallbackTitle={pair.title}
+            sizes="(max-width: 1023px) 100vw, 560px"
           />
         </div>
 

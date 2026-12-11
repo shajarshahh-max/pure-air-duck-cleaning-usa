@@ -6,6 +6,25 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  priority?: boolean;
+  sizes?: string;
+  width?: number;
+  height?: number;
+}
+
+const DEFAULT_IMAGE_SIZES = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px';
+
+function getIntrinsicDimensions(src: string, width?: number, height?: number) {
+  if (width && height) {
+    return { width, height };
+  }
+  if (src.includes('hero_hvac_air_')) {
+    return { width: 1376, height: 768 };
+  }
+  if (src.startsWith('/src/assets/images/')) {
+    return { width: 1200, height: 896 };
+  }
+  return { width, height };
 }
 
 export function SafeImage({
@@ -13,6 +32,10 @@ export function SafeImage({
   alt,
   className = '',
   fallbackTitle = 'PURE | AIR DUCT CLEANING USA',
+  priority = false,
+  sizes = DEFAULT_IMAGE_SIZES,
+  width,
+  height,
 }: SafeImageProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -29,10 +52,45 @@ export function SafeImage({
     );
   }
 
+  const dimensions = getIntrinsicDimensions(src, width, height);
+  const localJpgMatch = /^(\/src\/assets\/images\/[^/]+)\.jpg$/.exec(src);
+  const loadingMode = priority ? 'eager' : 'lazy';
+  const decodingMode = priority ? 'sync' : 'async';
+  const fetchPriorityMode = priority ? 'high' : 'auto';
+
+  if (localJpgMatch) {
+    const basePath = localJpgMatch[1];
+    const fullWidth = dimensions.width ?? 1200;
+    const webpSrcSet = `${basePath}-480w.webp 480w, ${basePath}-800w.webp 800w, ${basePath}.webp ${fullWidth}w`;
+
+    return (
+      <picture className="contents">
+        <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />
+        <img
+          src={src}
+          alt={alt}
+          width={dimensions.width}
+          height={dimensions.height}
+          loading={loadingMode}
+          decoding={decodingMode}
+          fetchPriority={fetchPriorityMode}
+          referrerPolicy="no-referrer"
+          onError={() => setHasError(true)}
+          className={className}
+        />
+      </picture>
+    );
+  }
+
   return (
     <img
       src={src}
       alt={alt}
+      width={dimensions.width}
+      height={dimensions.height}
+      loading={loadingMode}
+      decoding={decodingMode}
+      fetchPriority={fetchPriorityMode}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}

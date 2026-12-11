@@ -88,6 +88,8 @@ export function AboutPage() {
                 alt="Clean modern American living room served by maintained HVAC ductwork"
                 className="w-full h-full object-cover"
                 fallbackTitle={BRAND.name}
+                priority
+                sizes="(max-width: 1023px) 100vw, 480px"
               />
             </div>
           </div>
@@ -135,6 +137,7 @@ export function AboutPage() {
                 alt="Technician inspecting residential air handler unit with HEPA filtration"
                 className="w-full h-full object-cover"
                 fallbackTitle={BRAND.name}
+                sizes="(max-width: 1023px) 100vw, 560px"
               />
             </div>
           </div>

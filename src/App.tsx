@@ -1,26 +1,52 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { MotionConfig } from 'motion/react';
 import { SiteConfigProvider } from './context/SiteConfigContext';
 import { AnnouncementBar } from './components/AnnouncementBar';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { FloatingInstagramButton } from './components/FloatingInstagramButton';
-import { SpecialOfferPopup } from './components/SpecialOfferPopup';
-import { BookingModal } from './components/BookingModal';
-import { FreeQuotePage } from './components/FreeQuotePage';
-import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
-import { TermsConditionsPage } from './components/TermsConditionsPage';
 import { HomePage } from './pages/HomePage';
-import { ServicesPage } from './pages/ServicesPage';
-import { ServiceDetailPage } from './pages/ServiceDetailPage';
-import { GalleryPage } from './pages/GalleryPage';
-import { ContactPage } from './pages/ContactPage';
-import { AboutPage } from './pages/AboutPage';
-import { ReviewsPage } from './pages/ReviewsPage';
-import { FaqPage } from './pages/FaqPage';
-import { AdminPage } from './pages/AdminPage';
 import type { ServiceId } from './data/siteData';
+
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
+);
+const ServiceDetailPage = lazy(() =>
+  import('./pages/ServiceDetailPage').then((m) => ({ default: m.ServiceDetailPage }))
+);
+const GalleryPage = lazy(() =>
+  import('./pages/GalleryPage').then((m) => ({ default: m.GalleryPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const ReviewsPage = lazy(() =>
+  import('./pages/ReviewsPage').then((m) => ({ default: m.ReviewsPage }))
+);
+const FaqPage = lazy(() =>
+  import('./pages/FaqPage').then((m) => ({ default: m.FaqPage }))
+);
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
+const FreeQuotePage = lazy(() =>
+  import('./components/FreeQuotePage').then((m) => ({ default: m.FreeQuotePage }))
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./components/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+const TermsConditionsPage = lazy(() =>
+  import('./components/TermsConditionsPage').then((m) => ({ default: m.TermsConditionsPage }))
+);
+const SpecialOfferPopup = lazy(() =>
+  import('./components/SpecialOfferPopup').then((m) => ({ default: m.SpecialOfferPopup }))
+);
+const BookingModal = lazy(() =>
+  import('./components/BookingModal').then((m) => ({ default: m.BookingModal }))
+);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -32,25 +58,41 @@ function ScrollToTop() {
   return null;
 }
 
+function PageRouteFallback() {
+  return (
+    <div
+      className="min-h-[60vh] flex items-center justify-center bg-white"
+      aria-busy="true"
+      aria-label="Loading page content"
+    >
+      <div className="w-8 h-8 rounded-full border-2 border-blue-700 border-t-transparent animate-spin" />
+    </div>
+  );
+}
+
 export default function App() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [selectedServiceId, setSelectedServiceId] = useState<ServiceId>('air-duct-cleaning');
 
-  const handleBookService = (serviceId: ServiceId) => {
+  const handleBookService = useCallback((serviceId: ServiceId) => {
     setSelectedServiceId(serviceId);
     setBookingModalOpen(true);
-  };
+  }, []);
+
+  const handleCloseBooking = useCallback(() => {
+    setBookingModalOpen(false);
+  }, []);
 
   return (
     <SiteConfigProvider>
       <BrowserRouter>
-        <MotionConfig reducedMotion="user">
-          <ScrollToTop />
-          <div className="min-h-screen flex flex-col bg-white text-slate-900">
-            <AnnouncementBar />
-            <Navbar />
+        <ScrollToTop />
+        <div className="min-h-screen flex flex-col bg-white text-slate-900">
+          <AnnouncementBar />
+          <Navbar />
 
-            <main className="flex-1">
+          <main className="flex-1">
+            <Suspense fallback={<PageRouteFallback />}>
               <Routes>
                 <Route path="/" element={<HomePage onBookService={handleBookService} />} />
                 <Route path="/about" element={<AboutPage />} />
@@ -105,20 +147,24 @@ export default function App() {
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
-            </main>
+            </Suspense>
+          </main>
 
-            <Footer />
-            <FloatingInstagramButton />
+          <Footer />
+          <FloatingInstagramButton />
+
+          <Suspense fallback={null}>
             <SpecialOfferPopup />
-
-            <BookingModal
-              key={selectedServiceId}
-              isOpen={bookingModalOpen}
-              initialServiceId={selectedServiceId}
-              onClose={() => setBookingModalOpen(false)}
-            />
-          </div>
-        </MotionConfig>
+            {bookingModalOpen && (
+              <BookingModal
+                key={selectedServiceId}
+                isOpen={bookingModalOpen}
+                initialServiceId={selectedServiceId}
+                onClose={handleCloseBooking}
+              />
+            )}
+          </Suspense>
+        </div>
       </BrowserRouter>
     </SiteConfigProvider>
   );

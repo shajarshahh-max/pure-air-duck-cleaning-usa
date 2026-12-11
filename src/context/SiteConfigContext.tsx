@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   SERVICES_CATALOG,
   type GalleryPhotoItem,
@@ -106,17 +114,26 @@ export function SiteConfigProvider({ children }: { children: ReactNode }) {
     void refreshConfig();
   }, [refreshConfig]);
 
-  const services: ServiceOffering[] = SERVICES_CATALOG.map((svc) => {
-    const priceUsd = config.servicePrices[svc.id] ?? svc.priceUsd;
-    return {
-      ...svc,
-      priceUsd,
-      priceDisplay: `$${priceUsd}`,
-    };
-  });
+  const services = useMemo<ServiceOffering[]>(
+    () =>
+      SERVICES_CATALOG.map((svc) => {
+        const priceUsd = config.servicePrices[svc.id] ?? svc.priceUsd;
+        return {
+          ...svc,
+          priceUsd,
+          priceDisplay: `$${priceUsd}`,
+        };
+      }),
+    [config.servicePrices]
+  );
+
+  const contextValue = useMemo<SiteConfigContextValue>(
+    () => ({ config, services, refreshConfig }),
+    [config, services, refreshConfig]
+  );
 
   return (
-    <SiteConfigContext.Provider value={{ config, services, refreshConfig }}>
+    <SiteConfigContext.Provider value={contextValue}>
       {children}
     </SiteConfigContext.Provider>
   );

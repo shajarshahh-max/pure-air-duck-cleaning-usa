@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'motion/react';
 import { Calendar, ChevronDown, Quote, Star, User } from 'lucide-react';
 import { BRAND, CUSTOMER_REVIEWS, type CustomerReview } from '../data/siteData';
 
@@ -63,11 +62,10 @@ export function StarRating({ rating }: { rating: number }) {
 
 export function ReviewCard({
   review,
-  index,
   previewLimit = PREVIEW_TEXT_LIMIT,
 }: {
   review: CustomerReview;
-  index: number;
+  index?: number;
   previewLimit?: number;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -79,15 +77,7 @@ export function ReviewCard({
     : rawText;
 
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-40px' }}
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.25, delay: Math.min(index, 5) * 0.04, ease: [0.16, 1, 0.3, 1] }}
-      className="bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between"
-    >
+    <article className="bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-6 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between gap-3 mb-4">
           <StarRating rating={review.rating} />
@@ -103,15 +93,9 @@ export function ReviewCard({
           </h3>
         )}
 
-        <motion.blockquote
-          key={expanded ? 'expanded' : 'collapsed'}
-          initial={{ opacity: 0.7 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="text-[15px] text-slate-700 leading-relaxed mb-4"
-        >
+        <blockquote className="text-[15px] text-slate-700 leading-relaxed mb-4 transition-opacity duration-200">
           &ldquo;{expanded ? rawText : collapsedText}&rdquo;
-        </motion.blockquote>
+        </blockquote>
 
         {hasLongText && (
           <button
@@ -143,7 +127,7 @@ export function ReviewCard({
           <time>{review.date}</time>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
 

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   ChevronDown,
@@ -31,19 +30,21 @@ export function Navbar() {
 
   // Switch the right-side header menu button into a fixed floating button when the header scrolls out of view
   useEffect(() => {
-    const updateFloatingState = () => {
-      if (!headerRef.current) return;
-      const rect = headerRef.current.getBoundingClientRect();
-      setIsFloatingButton(rect.bottom <= 16);
-    };
+    const headerEl = headerRef.current;
+    if (!headerEl || typeof IntersectionObserver === 'undefined') return;
 
-    updateFloatingState();
-    window.addEventListener('scroll', updateFloatingState, { passive: true });
-    window.addEventListener('resize', updateFloatingState, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', updateFloatingState);
-      window.removeEventListener('resize', updateFloatingState);
-    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsFloatingButton(!entry.isIntersecting);
+      },
+      {
+        rootMargin: '-16px 0px 0px 0px',
+        threshold: 0,
+      }
+    );
+
+    observer.observe(headerEl);
+    return () => observer.disconnect();
   }, []);
 
   // Lock body scroll and handle Escape key when side drawer is open
@@ -87,8 +88,8 @@ export function Navbar() {
       onClick={() => setDrawerOpen((prev) => !prev)}
       className={
         floating
-          ? 'fixed top-4 right-4 sm:right-6 z-40 inline-flex items-center gap-2.5 min-h-[46px] px-3.5 sm:px-4 rounded-xl bg-[#0B1E3D]/95 backdrop-blur-md text-white border border-sky-400/40 shadow-lg hover:bg-blue-700 hover:border-white/50 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2'
-          : 'inline-flex items-center gap-2.5 min-h-[46px] px-3.5 sm:px-4 rounded-xl bg-white/12 hover:bg-white/20 text-white border border-white/25 hover:border-sky-300/60 shadow-xs transition-all duration-150 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300'
+          ? 'fixed top-4 right-4 sm:right-6 z-40 inline-flex items-center gap-2.5 min-h-[46px] px-3.5 sm:px-4 rounded-xl bg-[#0B1E3D]/95 text-white border border-sky-400/40 shadow-md hover:bg-blue-700 hover:border-white/50 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2'
+          : 'inline-flex items-center gap-2.5 min-h-[46px] px-3.5 sm:px-4 rounded-xl bg-white/12 hover:bg-white/20 text-white border border-white/25 hover:border-sky-300/60 shadow-xs transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300'
       }
     >
       {drawerOpen ? (
@@ -151,30 +152,31 @@ export function Navbar() {
       {/* Fixed Floating Menu Button while user scrolls down the page */}
       {isFloatingButton && !drawerOpen && renderMenuButton(true)}
 
-      {/* Animated Side Drawer Navigation */}
-      <AnimatePresence>
-        {drawerOpen && (
-          <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Site Navigation Menu">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 bg-[#07152B]/65 backdrop-blur-xs"
-              aria-hidden="true"
-            />
+      {/* CSS-Animated Side Drawer Navigation (No JS Animation Runtime Overhead) */}
+      <div
+        className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-200 ${
+          drawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-hidden={!drawerOpen}
+        inert={!drawerOpen || undefined}
+        aria-label="Site Navigation Menu"
+      >
+        {/* Backdrop */}
+        <div
+          onClick={() => setDrawerOpen(false)}
+          className="fixed inset-0 bg-[#07152B]/70"
+          aria-hidden="true"
+        />
 
-            {/* Drawer Panel */}
-            <motion.aside
-              id="site-side-drawer"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-full max-w-[360px] h-full bg-white text-slate-900 shadow-2xl border-l border-slate-200 flex flex-col"
-            >
+        {/* Drawer Panel */}
+        <aside
+          id="site-side-drawer"
+          className={`relative z-10 w-full max-w-[360px] h-full bg-white text-slate-900 shadow-2xl border-l border-slate-200 flex flex-col transition-transform duration-200 ease-out ${
+            drawerOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
               {/* Drawer Header */}
               <div className="bg-gradient-to-r from-[#07152B] via-[#0B1E3D] to-[#133A7C] text-white px-5 py-4 flex items-center justify-between gap-3 border-b border-blue-800/40 shrink-0">
                 <Link
@@ -328,10 +330,8 @@ export function Navbar() {
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
                 </a>
               </div>
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
+        </aside>
+      </div>
     </>
   );
 }

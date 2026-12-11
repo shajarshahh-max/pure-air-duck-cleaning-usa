@@ -77,7 +77,7 @@ export function SpecialOfferPopup() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="special-offer-popup-heading"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80"
     >
       <div className="relative w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
         <button
@@ -96,6 +96,7 @@ export function SpecialOfferPopup() {
             alt="Clean American living room air circulation demonstration photo"
             className="w-full h-full object-cover"
             fallbackTitle={offer.heading}
+            sizes="(max-width: 640px) 100vw, 576px"
           />
           <div
             aria-hidden="true"

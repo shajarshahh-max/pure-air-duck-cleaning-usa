@@ -168,6 +168,8 @@ export function GalleryPage() {
                       alt={photo.alt}
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                       fallbackTitle={photo.title}
+                      priority={idx < 3}
+                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 380px"
                     />
                     <div className="absolute bottom-3 right-3 px-2.5 py-1.5 rounded-md bg-slate-950/75 text-white text-xs font-medium inline-flex items-center gap-1.5 opacity-90 group-hover:opacity-100">
                       <Expand className="w-3.5 h-3.5" aria-hidden="true" />
@@ -218,7 +220,7 @@ export function GalleryPage() {
           role="dialog"
           aria-modal="true"
           aria-label={activePhoto.title}
-          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4"
         >
           <div className="relative w-full max-w-4xl bg-white rounded-xl overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between px-5 py-3.5 bg-[#0B1E3D] text-white">
@@ -242,6 +244,8 @@ export function GalleryPage() {
                 alt={activePhoto.alt}
                 className="w-full h-full object-contain"
                 fallbackTitle={activePhoto.title}
+                priority
+                sizes="(max-width: 1024px) 100vw, 896px"
               />
 
               {filteredPhotos.length > 1 && (

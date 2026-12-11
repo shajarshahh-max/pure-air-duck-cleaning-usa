@@ -70,6 +70,8 @@ export function ServicesPage({ onBookService }: ServicesPageProps) {
                       alt={service.imageAlt}
                       className="w-full h-full object-cover"
                       fallbackTitle={service.name}
+                      priority={index === 0}
+                      sizes="(max-width: 1023px) 100vw, 480px"
                     />
                   </div>
 

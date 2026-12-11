@@ -8,13 +8,15 @@ interface BrandLogoProps {
   iconOnlyOnFallback?: boolean;
 }
 
+let cachedLogoUnavailable = false;
+
 export function BrandLogo({
   variant = 'light-bg',
   showTagline = false,
   size = 'md',
   iconOnlyOnFallback = false,
 }: BrandLogoProps) {
-  const [logoImageFailed, setLogoImageFailed] = useState(false);
+  const [logoImageFailed, setLogoImageFailed] = useState(cachedLogoUnavailable);
 
   const imgHeightClass =
     size === 'sm' ? 'h-8' : size === 'lg' ? 'h-11 sm:h-13' : 'h-9 sm:h-10';
@@ -28,8 +30,14 @@ export function BrandLogo({
         <img
           src={BRAND.logoPath}
           alt={`${BRAND.name} Official Logo`}
+          width={48}
+          height={48}
+          decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setLogoImageFailed(true)}
+          onError={() => {
+            cachedLogoUnavailable = true;
+            setLogoImageFailed(true);
+          }}
           className={`${imgHeightClass} w-auto max-w-[220px] object-contain shrink-0`}
         />
       ) : (

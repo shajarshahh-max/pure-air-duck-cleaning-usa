@@ -27,7 +27,55 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        name: 'preload-hero-webp',
+        transformIndexHtml: {
+          order: 'post',
+          handler() {
+            return [
+              {
+                tag: 'link',
+                attrs: {
+                  rel: 'preload',
+                  as: 'image',
+                  type: 'image/webp',
+                  href: '/src/assets/images/hero_hvac_air_1797005054898.webp',
+                  imagesrcset:
+                    '/src/assets/images/hero_hvac_air_1797005054898-480w.webp 480w, /src/assets/images/hero_hvac_air_1797005054898-800w.webp 800w, /src/assets/images/hero_hvac_air_1797005054898.webp 1376w',
+                  imagesizes: '100vw',
+                  fetchpriority: 'high',
+                },
+                injectTo: 'head-prepend',
+              },
+            ];
+          },
+        },
+      },
     ],
+    build: {
+      target: 'es2020',
+      cssMinify: true,
+      sourcemap: false,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            if (
+              id.includes('/node_modules/react/') ||
+              id.includes('/node_modules/react-dom/') ||
+              id.includes('/node_modules/react-router/') ||
+              id.includes('/node_modules/react-router-dom/')
+            ) {
+              return 'react-vendor';
+            }
+            if (id.includes('/node_modules/lucide-react/')) {
+              return 'icons-vendor';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

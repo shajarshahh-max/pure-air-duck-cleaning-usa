@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
 import {
   AirVent,
   ArrowRight,
@@ -59,6 +58,8 @@ export function HomePage({ onBookService }: HomePageProps) {
           alt="Bright modern American living room with clean ceiling air conditioning diffusers and fresh indoor air"
           className="absolute inset-0 w-full h-full object-cover object-center"
           fallbackTitle={BRAND.name}
+          priority
+          sizes="100vw"
         />
         <div
           aria-hidden="true"
@@ -66,12 +67,7 @@ export function HomePage({ onBookService }: HomePageProps) {
         />
 
         <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-2xl"
-          >
+          <div className="max-w-2xl">
             <div className="mb-6">
               <BrandLogo variant="dark-bg" size="lg" />
             </div>
@@ -119,7 +115,7 @@ export function HomePage({ onBookService }: HomePageProps) {
                 Contact on Instagram
               </a>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -211,6 +207,7 @@ export function HomePage({ onBookService }: HomePageProps) {
                         alt={service.imageAlt}
                         className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                         fallbackTitle={service.name}
+                        sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 280px"
                       />
                     </div>
 
@@ -291,6 +288,7 @@ export function HomePage({ onBookService }: HomePageProps) {
                       alt={pair.beforeAlt}
                       className="w-full h-full object-cover"
                       fallbackTitle={`${pair.title} Before`}
+                      sizes="(max-width: 1023px) 50vw, 280px"
                     />
                     <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded bg-slate-950/80 text-white text-xs font-semibold">
                       Before
@@ -302,6 +300,7 @@ export function HomePage({ onBookService }: HomePageProps) {
                       alt={pair.afterAlt}
                       className="w-full h-full object-cover"
                       fallbackTitle={`${pair.title} After`}
+                      sizes="(max-width: 1023px) 50vw, 280px"
                     />
                     <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-blue-700/90 text-white text-xs font-semibold">
                       After
