@@ -1,0 +1,6 @@
+{
+  "name": "PURE | AIR DUCT CLEANING USA",
+  "description": "Professional residential and commercial air duct cleaning, HVAC system cleaning, dryer vent cleaning, and indoor air quality services across the USA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
